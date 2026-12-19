@@ -1,12 +1,12 @@
 # Blog Django
 
 Proyecto de un blog web desarrollado con Django.
-Pre-entregas 7, 8, 9, 10 y 11 — Curso de Python, Coderhouse
+Pre-entregas 7 a 11 y Entrega final (Consolidación del Blog Web en GitHub) — Curso de Python, Coderhouse
 Autor: Armando Ismael
 
 ## Descripción
 
-Blog con Django que permite crear, ver, editar y eliminar publicaciones desde el propio sitio, cada una con una imagen opcional. Incluye la configuración del proyecto `blog_project` y la aplicación `posts`.
+Blog con Django que permite crear, ver, editar y eliminar publicaciones desde el propio sitio, cada una con una imagen opcional. Incluye registro, login y perfiles de usuario. Contiene la configuración del proyecto `blog_project` y las aplicaciones `posts` y `accounts`.
 
 Configuración aplicada en `blog_project/settings.py`:
 
@@ -14,12 +14,13 @@ Configuración aplicada en `blog_project/settings.py`:
 - Idioma: `LANGUAGE_CODE = 'es-ar'`.
 - Zona horaria: `TIME_ZONE = 'America/Argentina/Buenos_Aires'`.
 - Archivos media: `MEDIA_URL = '/media/'` y `MEDIA_ROOT = BASE_DIR / 'media'`.
+- `SECRET_KEY` y `DEBUG` se leen desde variables de entorno con `python-decouple` (ver más abajo).
 
 ## Requisitos
 
 - Python 3.10 o superior.
 - Git.
-- Pillow (se instala con `requirements.txt`).
+- Pillow y python-decouple (se instalan con `requirements.txt`).
 
 ## Instalación
 
@@ -64,6 +65,35 @@ Instalar las dependencias:
 ```bash
 pip install -r requirements.txt
 ```
+
+## Variables de entorno
+
+El proyecto no guarda la clave secreta dentro del código. `settings.py` la lee desde un archivo `.env` usando `python-decouple`:
+
+```python
+from decouple import config
+
+SECRET_KEY = config('SECRET_KEY')
+DEBUG = config('DEBUG', default=False, cast=bool)
+```
+
+El archivo `.env` no se sube al repositorio (está en `.gitignore`). En su lugar se incluye `.env.example`, que muestra qué variables hacen falta:
+
+```
+SECRET_KEY=tu-clave-secreta-aca
+DEBUG=True
+```
+
+Para configurarlo:
+
+1. Copiar `.env.example` y renombrar la copia como `.env`.
+2. Generar una clave secreta nueva:
+
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+3. Pegar la clave generada en `.env`, después de `SECRET_KEY=`, sin comillas ni espacios.
 
 ## Crear la base de datos
 
@@ -158,12 +188,14 @@ blog_django/
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
+├── .env.example
 ├── blog_project/
 │   ├── __init__.py
 │   ├── settings.py
 │   ├── urls.py
 │   ├── asgi.py
 │   └── wsgi.py
+├── accounts/
 ├── media/
 │   └── posts/
 └── posts/
@@ -214,6 +246,7 @@ La página de inicio muestra solo los últimos 3 posts publicados. El listado `/
 ## Aplicaciones
 
 - `posts`: aplicación principal del blog. Contiene el modelo, el formulario, las views, las rutas, los templates y los archivos estáticos del sitio.
+- `accounts`: registro, login, logout y perfil de usuario.
 
 ## Archivos ignorados
 
@@ -230,3 +263,10 @@ El archivo `.gitignore` evita subir al repositorio el entorno virtual (`venv/`),
 1. python manage.py migrate
 2. python manage.py runserver
 3. Registrarse en /accounts/registro/ e iniciar sesión.
+
+## Entrega final: Consolidación del Blog Web en GitHub
+
+- La clave secreta y el modo debug salen del código y se leen desde `.env` con `python-decouple`.
+- Se agregó `.env.example` como modelo de las variables necesarias.
+- `requirements.txt` actualizado con todas las dependencias, incluida `python-decouple`.
+- El repositorio no incluye `.env`, `venv/`, `__pycache__/` ni `db.sqlite3`.
